@@ -5,7 +5,7 @@
 
   <groupId>me.jskat</groupId>
   <artifactId>HomebaseBotOrbitals</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <packaging>jar</packaging>
   <name>HomebaseBotOrbitals</name>
   <description>External add-on for Homebase 2.2: lets Homebase bots use orbital rods (Wither orbital by default) in fights. Includes self-updating from GitHub Releases.</description>

@@ -1,5 +1,5 @@
 name: HomebaseBotOrbitals
-version: 1.0.0
+version: 1.0.1
 main: me.jskat.homebasebotorbitals.BotOrbitalsPlugin
 api-version: '1.21'
 author: HomebaseBotOrbitals
@@ -8,7 +8,7 @@ depend: [Homebase, HomebaseAddons]
 website: "https://github.com/passingthekey/bot-orbitals"
 commands:
   botorbitals:
-    description: Manage Homebase bot orbitals (/botorbitals reload | update | fire <bot|all> <orbital> [player] | list | kit [player] | give <bot|all> <orbital> [count])
-    usage: /botorbitals <reload|update|fire|list|kit|give>
+    description: Manage Homebase bot orbitals (/botorbitals reload | fire <bot|all> <orbital> [player] | list | kit [player] | give <bot|all> <orbital> [count])
+    usage: /botorbitals <reload|fire|list|kit|give>
     permission: homebase.admin
     aliases: [boto]

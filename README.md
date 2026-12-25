@@ -3,7 +3,7 @@
 External add-on for **Homebase 2.2** that lets Homebase's bots use orbital rods in fights. No Homebase jar changes — it hooks Homebase at runtime. It **auto-updates itself from this repository's GitHub Releases**.
 
 - Minecraft / Paper: **1.21.11** (Java 21)
-- Requires: **Homebase** (2.2) and **HomebaseAddons** (`/addons` menu integration)
+- Requires: **Homebase** (2.2) and **HomebaseAddons** (`/addons` menu integration and central auto-updater)
 
 ## Features
 
@@ -14,7 +14,7 @@ External add-on for **Homebase 2.2** that lets Homebase's bots use orbital rods 
 - Limits: one orbital per bot, one use per item (removed from inventory on use), global 40-second cooldown between bot orbitals, one active activation at a time.
 - The bot holds out the rod and activates it before it fires; explosions are credited to the bot in kill messages.
 - Optional **Orbitals** saved bot kit for Homebase's Spawn page.
-- **Self-updater** via `updates.url` (defaults to this repo's latest release `update.json`).
+- **Auto-updates are managed by HomebaseAddons** (see below).
 
 ## Install
 
@@ -28,8 +28,7 @@ External add-on for **Homebase 2.2** that lets Homebase's bots use orbital rods 
 
 | Command | What it does |
 | --- | --- |
-| `/botorbitals reload` | Reload config and restart the updater |
-| `/botorbitals update` | Check for an update now |
+| `/botorbitals reload` | Reload config |
 | `/botorbitals fire <bot\|all> <orbital> [targetPlayer]` | Force a bot to hold out and fire its orbital |
 | `/botorbitals give <bot\|all> <orbital> [count]` | Put an orbital in a bot's inventory (replaces its old orbital) |
 | `/botorbitals list` | List Homebase bots |
@@ -37,29 +36,29 @@ External add-on for **Homebase 2.2** that lets Homebase's bots use orbital rods 
 
 `/bot spawn ... <orbital>` also grants an orbital to newly spawned bots (e.g. `/bot spawn stacked 1 orbital_strike`, `/bot spawn 3 fighter normal orbitals`).
 
-## Auto-update
+## Auto-update (managed by HomebaseAddons)
 
-`plugins/HomebaseBotOrbitals/config.yml`:
+This plugin no longer runs its own updater. HomebaseAddons (`/addons`) scans add-on jars for the `homebase-addons:` block in `config.yml`:
 
 ```yaml
-updates:
+homebase-addons:
   enabled: true
-  url: "https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json"
-  interval-minutes: 10
-  auto-download: true
-  restart-after-download: true
-  restart-delay-seconds: 5
-  debug: false
+  id: bot-orbitals
+  title: "Bot Orbitals"
+  description: "Lets Homebase bots use orbital rods in fights (Wither orbital by default)."
+  icon: FIRE_CHARGE
+  github: "https://github.com/passingthekey/bot-orbitals"
+  update-url: "https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json"
+  auto-update: true
 ```
 
-- Every `interval-minutes` (default **10 minutes**, plus 30 seconds after start) the plugin fetches the manifest, compares `version` with its own version, and if newer downloads `download` into `plugins/update/<jar name>` after verifying `sha256`.
-- When `restart-after-download` is true (default), the server is **restarted automatically** `restart-delay-seconds` later so Paper installs the update right away (no admin chat messages; status goes to the console log).
-- `auto-download: false` only logs that a newer version is available.
-- `/botorbitals update` checks immediately.
+(`update-url` is optional: if omitted, HomebaseAddons derives `<github>/releases/latest/download/update.json`.)
+
+HomebaseAddons checks every 10 minutes (and on `/addons update`), compares the manifest `version` with the jar's `plugin.yml` version, downloads the newer jar into `plugins/update/HomebaseBotOrbitals.jar` after verifying `sha256`, and restarts the server automatically. All of this is silent on the console (status is handled by HomebaseAddons, no admin chat messages).
 
 ### Release workflow (how updates are published)
 
-Push a tag like `v1.0.1` (matching `version` in `pom.xml` and `plugin.yml`). `.github/workflows/build.yml` builds the jar with Maven, computes its SHA-256, writes `update.json`, and creates a GitHub Release with `HomebaseBotOrbitals-1.0.1.jar` and `update.json` attached. Connected servers then pick it up from:
+Push a tag like `v1.0.1` (matching `version` in `pom.xml` and `plugin.yml`). `.github/workflows/build.yml` builds the jar with Maven, computes its SHA-256, writes `update.json`, and creates a GitHub Release with `HomebaseBotOrbitals-1.0.1.jar` and `update.json` attached. HomebaseAddons picks it up from:
 
 ```
 https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json

@@ -1,20 +1,8 @@
 # HomebaseBotOrbitals configuration
 
-# Auto-update from the GitHub repo passingthekey/bot-orbitals.
-# A newer version listed in the release's update.json is downloaded (SHA-256 checked)
-# into plugins/update/ and installs on the next server restart. /botorbitals update checks now.
-updates:
-  enabled: true
-  url: "https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json"
-  interval-minutes: 10
-  auto-download: true
-  # Restart the server automatically after downloading a newer version so it installs right away
-  restart-after-download: true
-  # Seconds to wait after downloading before the restart runs (admins are warned first)
-  restart-delay-seconds: 5
-  # Log when a check finds this build is already the newest version
-  debug: false
-
+# Auto-updates for this add-on are managed by HomebaseAddons (/addons update or its
+# scheduled check) using the update-url below. HomebaseAddons downloads newer releases
+# from GitHub into plugins/update/ and restarts the server automatically.
 # HomebaseAddons identification. HomebaseAddons' /addons menu scans add-on jars for this
 # block, so this plugin is listed in the Addons page and its GitHub repo is shown.
 homebase-addons:
@@ -24,6 +12,9 @@ homebase-addons:
   description: "Lets Homebase bots use orbital rods in fights (Wither orbital by default)."
   icon: FIRE_CHARGE
   github: "https://github.com/passingthekey/bot-orbitals"
+  # HomebaseAddons' central updater checks this manifest every 10 minutes
+  update-url: "https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json"
+  auto-update: true
 
 # tuning-v2: faster orbital firing defaults (bots fire much more often)
 tuning-v2: true

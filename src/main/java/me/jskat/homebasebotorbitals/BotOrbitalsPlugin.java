@@ -115,7 +115,6 @@ implements TabCompleter, Listener {
     private long nextGlobalUseTick;
     private int tickCounter;
     private BukkitTask task;
-    private Updater updater;
     private boolean hooked;
 
     public static BotOrbitalsPlugin getInstance() {
@@ -129,8 +128,6 @@ implements TabCompleter, Listener {
         this.reloadConfig();
         this.applyFasterDefaults();
         this.orbitalKey = new NamespacedKey(this, "orbital");
-        this.updater = new Updater(this);
-        this.updater.reload();
         Bukkit.getPluginManager().registerEvents(this, this);
         if (this.getCommand("botorbitals") != null) {
             this.getCommand("botorbitals").setTabCompleter(this);
@@ -246,9 +243,6 @@ implements TabCompleter, Listener {
         if (this.task != null) {
             this.task.cancel();
             this.task = null;
-        }
-        if (this.updater != null) {
-            this.updater.stop();
         }
         this.botCooldowns.clear();
         this.botUseCounts.clear();
@@ -659,18 +653,8 @@ implements TabCompleter, Listener {
         if (args.length > 0 && args[0].equalsIgnoreCase("reload")) {
             this.reloadConfig();
             this.applyFasterDefaults();
-            if (this.updater != null) {
-                this.updater.reload();
-            }
             this.restartTask();
             sender.sendMessage(Component.text("HomebaseBotOrbitals config reloaded.", NamedTextColor.GREEN));
-            return true;
-        }
-        if (args.length > 0 && (args[0].equalsIgnoreCase("update") || args[0].equalsIgnoreCase("check"))) {
-            if (this.updater != null) {
-                this.updater.checkNow();
-            }
-            sender.sendMessage(Component.text("Checking for HomebaseBotOrbitals updates...", NamedTextColor.GRAY));
             return true;
         }
         if (args.length > 0 && args[0].equalsIgnoreCase("fire")) {
@@ -812,14 +796,14 @@ implements TabCompleter, Listener {
             sender.sendMessage(Component.text("Homebase bots (" + names.size() + "): " + (names.isEmpty() ? "none" : String.join(", ", names)), NamedTextColor.GRAY));
             return true;
         }
-        sender.sendMessage(Component.text("/" + label + " <reload|update|fire <bot|all> <orbital> [targetPlayer]|give <bot|all> <orbital> [count]|list|kit [player]>", NamedTextColor.GRAY));
+        sender.sendMessage(Component.text("/" + label + " <reload|fire <bot|all> <orbital> [targetPlayer]|give <bot|all> <orbital> [count]|list|kit [player]>", NamedTextColor.GRAY));
         return true;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return filterPrefix(List.of("reload", "update", "fire", "list", "kit", "give"), args[0]);
+            return filterPrefix(List.of("reload", "fire", "list", "kit", "give"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("give")) {
             List<String> options = new ArrayList<>();
@@ -885,23 +869,6 @@ implements TabCompleter, Listener {
     /** Upgrades a pre-tuning-v2 config (old defaults) to the faster firing defaults once. */
     private void applyFasterDefaults() {
         try {
-            if (!this.getConfig().contains("updates.url")) {
-                this.getConfig().set("updates.enabled", true);
-                this.getConfig().set("updates.url", Updater.DEFAULT_URL);
-                this.getConfig().set("updates.interval-minutes", 10);
-                this.getConfig().set("updates.auto-download", true);
-                this.getConfig().set("updates.restart-after-download", true);
-                this.getConfig().set("updates.restart-delay-seconds", 5);
-                this.saveConfig();
-            }
-            if (!this.getConfig().getBoolean("updates.interval-10", false)) {
-                // Older configs checked every 6 hours; check every 10 minutes now.
-                if (!this.getConfig().contains("updates.interval-minutes") || this.getConfig().getLong("updates.interval-minutes", 10L) == 360L) {
-                    this.getConfig().set("updates.interval-minutes", 10);
-                }
-                this.getConfig().set("updates.interval-10", true);
-                this.saveConfig();
-            }
             if (!this.getConfig().contains("global-cooldown-seconds")) {
                 this.getConfig().set("global-cooldown-seconds", 40.0);
                 this.saveConfig();
