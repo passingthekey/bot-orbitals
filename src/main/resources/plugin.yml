@@ -1,0 +1,14 @@
+name: HomebaseBotOrbitals
+version: 1.0.0
+main: me.jskat.homebasebotorbitals.BotOrbitalsPlugin
+api-version: '1.21'
+author: HomebaseBotOrbitals
+description: "Lets Homebase's bots use their orbital rods (Orbital Nuke, Orbital Stab, Wither/Creaking/Warden orbitals) on their targets. External add-on, no Homebase jar changes."
+depend: [Homebase, HomebaseAddons]
+website: "https://github.com/passingthekey/bot-orbitals"
+commands:
+  botorbitals:
+    description: Manage Homebase bot orbitals (/botorbitals reload | update | fire <bot|all> <orbital> [player] | list | kit [player] | give <bot|all> <orbital> [count])
+    usage: /botorbitals <reload|update|fire|list|kit|give>
+    permission: homebase.admin
+    aliases: [boto]

@@ -1,0 +1,120 @@
+# HomebaseBotOrbitals configuration
+
+# Auto-update from the GitHub repo passingthekey/bot-orbitals.
+# A newer version listed in the release's update.json is downloaded (SHA-256 checked)
+# into plugins/update/ and installs on the next server restart. /botorbitals update checks now.
+updates:
+  enabled: true
+  url: "https://github.com/passingthekey/bot-orbitals/releases/latest/download/update.json"
+  interval-minutes: 10
+  auto-download: true
+  # Restart the server automatically after downloading a newer version so it installs right away
+  restart-after-download: true
+  # Seconds to wait after downloading before the restart runs (admins are warned first)
+  restart-delay-seconds: 5
+  # Log when a check finds this build is already the newest version
+  debug: false
+
+# HomebaseAddons identification. HomebaseAddons' /addons menu scans add-on jars for this
+# block, so this plugin is listed in the Addons page and its GitHub repo is shown.
+homebase-addons:
+  enabled: true
+  id: bot-orbitals
+  title: "Bot Orbitals"
+  description: "Lets Homebase bots use orbital rods in fights (Wither orbital by default)."
+  icon: FIRE_CHARGE
+  github: "https://github.com/passingthekey/bot-orbitals"
+
+# tuning-v2: faster orbital firing defaults (bots fire much more often)
+tuning-v2: true
+tuning-v3: true
+tuning-v4: true
+
+enabled: true
+# How often to look at bots, in ticks (10 = twice a second)
+check-interval-ticks: 10
+# Chance a ready bot uses an orbital on each check while it has a target
+use-chance: 0.8
+# Ticks between orbital uses by the same bot (60 = 3 seconds)
+per-bot-cooldown-ticks: 60
+# No bot orbital may start within this many seconds of the previous one starting/firing
+global-cooldown-seconds: 40
+# How many bot orbitals may be activating/firing at the same time across the whole server
+max-concurrent-orbitals: 1
+# How long a bot must hold the orbital rod out and activate it before it fires (10 = half a second)
+activate-ticks: 10
+# Only fire when the bot's target is between these distances (blocks)
+min-target-distance: 5.0
+max-target-distance: 64.0
+
+# Orbitals bots can be given and use. Supported:
+#   orbital_strike, stabshot, wither_orbital, creaking_orbital, warden_orbital
+# Default: bots normally only get Wither orbitals. Other orbitals only come from explicit gifts
+# (/botorbitals give, /bot spawn ... <orbital>, the Orbitals kit or adding them to this list).
+orbitals:
+  - wither_orbital
+# How many uses of each listed orbital every bot gets when supplied
+uses-per-orbital: 1
+# Total orbital items a bot may carry at once (extra ones are removed; top-ups and gives respect it)
+max-orbitals-per-bot: 1
+# How many times one bot may ever use an orbital (after that it never activates another)
+max-uses-per-bot: 1
+# Give the configured orbital items to every Homebase bot automatically
+give-orbitals: true
+# Seconds before a bot is topped up again after using its orbitals. 0 = never refill
+refill-seconds: 0
+
+# Tactical rules for automatic orbital use by bots (manual /botorbitals fire ignores these)
+# Bots must be in combat, hunting or at war continuously for this many seconds before using an orbital
+combat-seconds-before-orbital: 30
+# Only commander bots (Null's X/Y/Z/W commanders and custom-kingdom Commanders) are automatically
+# supplied with orbitals. Any bot that has an orbital placed in its inventory (by hand, /botorbitals give,
+# /bot spawn ... <orbital>, or a kit) can fire that orbital.
+only-commanders: true
+# Also allow custom-kingdom Leaders and Generals (role 1 and 3) to use orbitals
+commanders-include-leaders-and-generals: false
+
+good-idea:
+  # Only use on players, bots or monsters (not passive animals)
+  only-fight-targets: true
+  # Don't waste an orbital on a target with less health + absorption than this
+  min-target-health: 8.0
+  # Minimum distance from the target per orbital (so the bot isn't blown up itself)
+  safe-distance:
+    default: 5.0
+    orbital_strike: 12.0
+    stabshot: 5.0
+    wither_orbital: 7.0
+    creaking_orbital: 8.0
+    warden_orbital: 8.0
+  # Bot-vs-bot wars and 1v1s: bots can always be targeted by orbitals, even in melee range
+  allow-bot-targets: true
+  min-target-distance-bots: 0.0
+  min-target-health-bots: 0.0
+  bot-safe-distance:
+    default: 0.0
+    orbital_strike: 0.0
+    stabshot: 0.0
+    wither_orbital: 0.0
+    creaking_orbital: 0.0
+    warden_orbital: 0.0
+
+# Kill attribution: explosions from bot orbitals are credited to the bot, not the caster player
+attribution-ticks: 240
+attribution-radius: 96.0
+
+# Allows adding an orbital name to Homebase's /bot spawn command, e.g.
+#   /bot spawn stacked 1 orbital_strike
+#   /bot spawn 3 fighter normal stabshot
+#   /bot spawn 3 archer orbitals
+spawn-command-grant: true
+
+# Log each bot orbital use to the console
+debug: false
+
+# Saved Homebase bot kit with every orbital in it (appears in the bot Spawn/Kingdoms kit list)
+kit:
+  # Add the kit to every player automatically when they join the server
+  auto-add: true
+  # Name shown in Homebase's kit picker (picked as "kit:<name>")
+  name: "Orbitals"
