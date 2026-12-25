@@ -66,7 +66,6 @@ final class Updater {
         }
         long interval = Math.max(1L, Math.min(10080L, this.plugin.getConfig().getLong("updates.interval-minutes", 10L)));
         this.task = Bukkit.getScheduler().runTaskTimerAsynchronously(this.plugin, this::check, 20L * 30L, 20L * 60L * interval);
-        this.plugin.getLogger().info("Update checks are on (" + url.trim() + ", every " + interval + " min).");
     }
 
     void stop() {
@@ -106,30 +105,22 @@ final class Updater {
                 HttpResponse.BodyHandlers.ofString()
             );
             if (response.statusCode() != 200) {
-                this.plugin.getLogger().warning("Update check failed: " + url + " answered HTTP " + response.statusCode());
                 return;
             }
             String body = response.body();
             String remote = match(VERSION_PATTERN, body);
             if (remote == null) {
-                this.plugin.getLogger().warning("Update check failed: manifest has no version field.");
                 return;
             }
             if (compareVersions(remote, this.currentVersion()) <= 0) {
-                if (this.plugin.getConfig().getBoolean("updates.debug", false)) {
-                    this.plugin.getLogger().info("HomebaseBotOrbitals is up to date (" + this.currentVersion() + ").");
-                }
                 return;
             }
 
-            String notes = jsonField(body, "notes");
-            this.plugin.getLogger().warning("HomebaseBotOrbitals " + remote + " is available (this is " + this.currentVersion() + ")." + (notes == null || notes.isEmpty() ? "" : " " + notes));
             if (!this.plugin.getConfig().getBoolean("updates.auto-download", true)) {
                 return;
             }
             String download = match(DOWNLOAD_PATTERN, body);
             if (download == null || download.isEmpty()) {
-                this.plugin.getLogger().warning("Update manifest has no download URL.");
                 return;
             }
             String wantedSha = match(SHA_PATTERN, body);
@@ -142,21 +133,18 @@ final class Updater {
                 HttpResponse.BodyHandlers.ofByteArray()
             );
             if (jar.statusCode() != 200) {
-                this.plugin.getLogger().warning("Update download failed: HTTP " + jar.statusCode());
                 return;
             }
             byte[] bytes = jar.body();
             if (wantedSha != null) {
                 String gotSha = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
                 if (!gotSha.equalsIgnoreCase(wantedSha)) {
-                    this.plugin.getLogger().severe("Update download rejected: SHA-256 mismatch (expected " + wantedSha + ", got " + gotSha + ").");
                     return;
                 }
             }
 
             File updateDir = new File(this.plugin.getDataFolder().getParentFile(), this.plugin.getServer().getUpdateFolder());
             if (!updateDir.isDirectory() && !updateDir.mkdirs()) {
-                this.plugin.getLogger().warning("Couldn't create update folder " + updateDir);
                 return;
             }
             Path target = new File(updateDir, this.ownJarName()).toPath();
@@ -167,17 +155,11 @@ final class Updater {
             } catch (Exception atomicFailed) {
                 Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
             }
-            this.plugin.getLogger().info("Downloaded HomebaseBotOrbitals " + remote + " to " + target + " - restarting to install it.");
             if (this.plugin.getConfig().getBoolean("updates.restart-after-download", true)) {
                 long delay = Math.max(1L, this.plugin.getConfig().getLong("updates.restart-delay-seconds", 5L));
-                this.plugin.getLogger().info("Restarting the server in " + delay + "s to update HomebaseBotOrbitals to " + remote + ".");
-                Bukkit.getScheduler().runTaskLater(this.plugin, () -> {
-                    this.plugin.getLogger().info("Restarting the server now to install HomebaseBotOrbitals " + remote + ".");
-                    Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "restart");
-                }, delay * 20L);
+                Bukkit.getScheduler().runTaskLater(this.plugin, () -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "restart"), delay * 20L);
             }
-        } catch (Throwable failure) {
-            this.plugin.getLogger().warning("Update check failed: " + failure);
+        } catch (Throwable ignored) {
         } finally {
             this.busy = false;
         }
